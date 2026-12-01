@@ -33,7 +33,7 @@ function bootstrap() : void {
  * @param array  $formatted Formatted Elasticsearch query.
  * @param array  $args      WordPress query arguments.
  * @param mixed  $query     WordPress query object.
- * @return array
+ * @return array HTTP request arguments with highlighting added when applicable.
  */
 function add_highlights( array $request, string $path, string $index, string $type, array $formatted, array $args, $query ) : array {
 	if ( empty( $args['h2_network_search'] ) || ! $query instanceof WP_Query ) {
@@ -112,7 +112,7 @@ function add_highlights( array $request, string $path, string $index, string $ty
  *
  * @param array|WP_Error $response WordPress HTTP response.
  * @param array          $request  WordPress HTTP request arguments.
- * @return array|WP_Error
+ * @return array|WP_Error Retry response when available, or the original response.
  */
 function retry_without_highlights( $response, array $request ) {
 	$retry = $request['h2_network_search_retry'] ?? null;
@@ -150,7 +150,7 @@ function retry_without_highlights( $response, array $request ) {
  * @param array $formatted Search request.
  * @param array $args      WordPress query arguments.
  * @param mixed $query     WordPress query object.
- * @return array
+ * @return array ElasticPress results with highlight markup removed when extracted.
  */
 function prepare_results( array $results, array $response, array $formatted, array $args, $query ) : array {
 	if ( empty( $args['h2_network_search'] ) || ! $query instanceof WP_Query ) {
@@ -195,7 +195,7 @@ function prepare_results( array $results, array $response, array $formatted, arr
  *
  * @param int    $post_id Post ID on the current site.
  * @param string $passage Sanitized passage from the rendered content field.
- * @return bool
+ * @return bool True if the passage appears in content visible to the reader.
  */
 function is_rendered_match_visible( int $post_id, string $passage ) : bool {
 	$source = get_post( $post_id );
